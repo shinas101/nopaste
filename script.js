@@ -1,3 +1,5 @@
+const IV_RHASH = ''; // Set your rhash from instantview.telegram.org (or localStorage.iv_rhash)
+
 const blob = new Blob(['importScripts("https://cdn.jsdelivr.net/npm/lzma@2.3.2/src/lzma_worker.min.js");']);
 const lzma = new LZMA(window.URL.createObjectURL(blob));
 
@@ -30,7 +32,12 @@ const initCodeEditor = () => {
 
     statsEl = byId('stats');
     editor.on('change', () => {
-        statsEl.innerHTML = `Length: ${editor.getValue().length} |  Lines: ${editor['doc'].size}`;
+        const val = editor.getValue();
+        statsEl.innerHTML = `Length: ${val.length} |  Lines: ${editor['doc'].size}`;
+        const mediaName = val.match(/^(?:Complete name|File name)\s*:\s*(.+)$/m);
+        if (mediaName && select && select.selected() === shorten('Plain Text')) {
+            document.title = `NoPaste - ${mediaName[1].trim().split(/[/\\]/).pop()}`;
+        }
         hideCopyBar();
     });
 };
@@ -60,7 +67,9 @@ const initLangSelector = () => {
 const initCode = () => {
     let base64 = location.hash.substr(1);
     if (base64.length === 0) {
-        return;
+        const d = new URLSearchParams(window.location.search).get('d');
+        if (!d) return;
+        base64 = d.replace(/-/g, '+').replace(/_/g, '/');
     }
     decompress(base64, (code, err) => {
         if (err) {
@@ -164,6 +173,12 @@ const buildUrl = (rawData, mode) => {
     const url = base + query + '#' + rawData;
     if (mode === 'markdown') {
         return `[NoPaste snippet](${url})`;
+    }
+    if (mode === 'iv') {
+        const b64url = rawData.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        const ivUrl = base + (query ? query + '&' : '?') + 'd=' + b64url;
+        const rhash = IV_RHASH || localStorage.getItem('iv_rhash') || '';
+        return rhash ? `https://t.me/iv?url=${encodeURIComponent(ivUrl)}&rhash=${encodeURIComponent(rhash)}` : ivUrl;
     }
     if (mode === 'iframe') {
         const height = editor['doc'].height + 45;

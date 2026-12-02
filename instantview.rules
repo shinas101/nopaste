@@ -1,0 +1,7 @@
+~version: "2.1"
+
+?exists: //article
+
+site_name: "NoPaste"
+title: //header/h1
+body: //article

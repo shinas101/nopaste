@@ -1,0 +1,12 @@
+{
+  "name": "nopaste",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "lzma": "2.3.2"
+  }
+}

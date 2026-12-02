@@ -1,4 +1,4 @@
-const VERSION = '20221018';
+const VERSION = '20261202';
 const PRECACHE = 'precache-' + VERSION;
 const MODES = 'modes-' + VERSION;
 

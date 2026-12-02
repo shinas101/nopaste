@@ -104,6 +104,14 @@ echo -n 'Hello World' | lzma | base64 | xargs -0 printf "https://nopaste.boris.s
 echo -n 'Hello World' | xz --format=lzma | base64 -w0 | printf "https://nopaste.boris.sh/#%s\n" "$(cat -)"
 ```
 
+## Telegram Instant View & MediaInfo
+
+Telegram's Instant View crawler cannot read `#fragment` URLs or execute client-side JavaScript. To support Instant View (especially for MediaInfo pastes):
+
+1. Run the server (`npm install && npm start`, default port `3000`) instead of static-only hosting.
+2. Click **Telegram IV** in the toolbar to generate a `?d=...` link. Normal browsers still open it in the NoPaste editor, while `TelegramBot` (or `/iv?d=...` / `?d=...&iv=1`) receives static semantic HTML with MediaInfo sections (`General`, `Video`, `Audio`, etc.) formatted as headings and `<pre>` blocks.
+3. Paste `instantview.rules` into [instantview.telegram.org](https://instantview.telegram.org/) for your domain, copy the generated `rhash`, and set `IV_RHASH` in `script.js` (or `localStorage.setItem('iv_rhash', '<rhash>')` in your browser) so **Telegram IV** outputs `https://t.me/iv?url=...&rhash=...` links automatically.
+
 ## Deploy your own version of NoPaste
 
 NoPaste is just a bunch of static files, making it really easy to deploy on any kind of file server.
